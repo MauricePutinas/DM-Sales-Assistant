@@ -14,6 +14,12 @@
 Ein lokal lauffähiges **SaaS-MVP** für Creator, Coaches, Selbstständige, Webdesigner, KI-Automatisierer, lokale Firmen & Agenturen.
 **Läuft komplett ohne externe KI-API** – echte KI-Provider sind optional vorbereitet.
 
+<br/>
+
+<img src="docs/screenshots/demo.gif" alt="DM Sales Assistant – Live-Demo: vom eingehenden DM zur fertigen Antwort" width="840" />
+
+_Vom eingehenden DM zur fertigen Antwort – in Sekunden._
+
 </div>
 
 ---
@@ -22,6 +28,7 @@ Ein lokal lauffähiges **SaaS-MVP** für Creator, Coaches, Selbstständige, Webd
 
 - [Das Problem](#-das-problem)
 - [Die Lösung](#-die-lösung)
+- [Screenshots](#-screenshots)
 - [Features im Detail](#-features-im-detail)
 - [Unterstützte Plattformen](#-unterstützte-plattformen)
 - [Tech-Stack](#-tech-stack)
@@ -51,6 +58,30 @@ Jeden Tag gehen Leads in Social-Media-DMs verloren – **nicht** wegen schlechte
 Nachricht einfügen → **Analyse + Lead Score** → **8 fertige Antwortvarianten** → kopieren, senden, Lead in der Pipeline tracken und systematisch nachfassen.
 
 > **Beispiel:** Aus „Was kostet das?" wird in Sekunden eine qualifizierte, wertorientierte Antwort mit klarem Call-to-Action – und ein gebuchter Termin statt eines verlorenen Leads.
+
+---
+
+## 📸 Screenshots
+
+### Landingpage
+![Landingpage](docs/screenshots/01-landing.png)
+
+### Dashboard – dein Vertriebs-Cockpit
+![Dashboard](docs/screenshots/02-dashboard.png)
+
+### DM Analyzer – Analyse, Lead Score & 8 Antwortvarianten
+![DM Analyzer](docs/screenshots/03-analyzer.png)
+
+<table>
+  <tr>
+    <td width="50%"><b>Lead Pipeline</b><br/><img src="docs/screenshots/04-leads.png" alt="Lead Pipeline" /></td>
+    <td width="50%"><b>Follow-up Center</b><br/><img src="docs/screenshots/05-followups.png" alt="Follow-up Center" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><b>Sales Script Library</b><br/><img src="docs/screenshots/06-scripts.png" alt="Sales Script Library" /></td>
+    <td width="50%" valign="top"><b>Plus:</b> Angebotsprofile, DM-Typen-Bibliothek, Plattform-Guide, Adminbereich, Export (CSV/MD/JSON) &amp; vorbereitete Lemon-Squeezy-Pläne.</td>
+  </tr>
+</table>
 
 ---
 
