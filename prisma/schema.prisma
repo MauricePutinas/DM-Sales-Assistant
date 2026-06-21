@@ -1,0 +1,199 @@
+// DM Sales Assistant – Prisma Schema (SQLite, lokal)
+// Hinweis: SQLite hat keine nativen Enums. Enum-artige Felder werden als
+// String gespeichert. Erlaubte Werte sind in lib/dm/types.ts dokumentiert.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("user") // user | admin
+  plan      String   @default("free") // free | lite | pro | business | agency
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  offerProfiles    OfferProfile[]
+  conversations    DMConversation[]
+  generatedReplies GeneratedReply[]
+  leads            Lead[]
+  followUps        FollowUp[]
+  subscription     Subscription?
+  licenses         License[]
+  exportLogs       ExportLog[]
+}
+
+model OfferProfile {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String // Firmen-/Creator-Name
+  offer         String // Angebot / Dienstleistung
+  audience      String? // Zielgruppe
+  priceRange    String? // Preisrange
+  bookingLink   String?
+  website       String?
+  preferredCta  String?
+  tonality      String   @default("freundlich") // locker | professionell | direkt | premium | freundlich
+  formality     String   @default("du") // du | sie
+  niche         String?
+  noGoWords     String? // JSON-Array als String
+  commonReplies String? // JSON-Array als String
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model DMConversation {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform    String // instagram | linkedin | tiktok | snapchat | twitter | whatsapp | facebook
+  contactName String?
+  niche       String?
+  goal        String? // sale | appointment | consult | support | cooperation
+  tonality    String?
+  formality   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  messages DMMessage[]
+  replies  GeneratedReply[]
+  lead     Lead?
+
+  @@index([userId])
+}
+
+model DMMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   DMConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String         @default("incoming") // incoming | outgoing
+  content        String
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId])
+}
+
+model GeneratedReply {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String?
+  conversation   DMConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  platform       String
+  inquiryType    String
+  variantType    String // short | detailed | sales | consult | qualify | followup_1 | followup_3 | followup_7
+  content        String
+  provider       String          @default("template")
+  createdAt      DateTime        @default(now())
+
+  @@index([userId])
+  @@index([conversationId])
+}
+
+model Lead {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String?         @unique
+  conversation   DMConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  name           String
+  platform       String
+  message        String?
+  status         String          @default("new") // new | answered | followup_due | meeting | won | lost
+  inquiryType    String?
+  leadScore      Int             @default(0)
+  notes          String?
+  nextAction     String?
+  followUpDate   DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  followUps FollowUp[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model FollowUp {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  dueDate   DateTime
+  status    String   @default("pending") // pending | done | skipped
+  stage     String? // day1 | day3 | day7
+  message   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([leadId])
+  @@index([status])
+}
+
+model ScriptTemplate {
+  id        String   @id @default(cuid())
+  category  String // first_reply | explain_price | send_offer | suggest_appointment | objection_price | objection_time | objection_thinking | follow_up | closing_question | polite_rejection
+  title     String
+  platform  String   @default("all")
+  tonality  String   @default("freundlich")
+  formality String   @default("du")
+  content   String
+  tags      String? // JSON-Array als String
+  isSystem  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Subscription {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan         String    @default("free") // free | lite | pro | business | agency
+  status       String    @default("active") // active | cancelled | expired | none
+  lemonId      String?
+  variantId    String?
+  renewsAt     DateTime?
+  usageCount   Int       @default(0)
+  usageLimit   Int       @default(20)
+  usageResetAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model License {
+  id          String    @id @default(cuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  key         String    @unique
+  plan        String    @default("lite")
+  status      String    @default("active") // active | inactive
+  activatedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model ExportLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // leads_csv | replies_md | conversation_json | followups_csv
+  format    String // csv | md | json
+  count     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
